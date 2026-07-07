@@ -1,0 +1,278 @@
+import 'package:flutter/material.dart';
+import 'package:poppa_ui/poppa_ui.dart';
+
+import '../../app/nav_helpers.dart';
+import '../../widgets/app_bottom_nav.dart';
+import '../../widgets/category_card.dart';
+import '../../widgets/event_poster_card.dart';
+import '../../widgets/story_card.dart';
+import '../create_post/create_post_composer_screen.dart';
+import '../home/home_category_screen.dart';
+import '../home/home_more_event_screen.dart';
+import '../join_event/join_event_screen.dart';
+import '../search/search_discover_screen.dart';
+import 'story_viewer_screen.dart';
+
+/// Stories — home feed whose hero is a horizontal stories carousel. Figma node
+/// 1:13833. Stories rail + category grid + three event sections over a white
+/// background with a decorative top-left blob.
+class StoriesHomeScreen extends StatelessWidget {
+  const StoriesHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: PoppaColors.surfaceMainPrimary,
+      child: Stack(
+        children: [
+          Positioned(
+            left: -137,
+            top: -251,
+            width: 541,
+            height: 455,
+            child: Image.asset('assets/illustrations/stories_bg_vector.png',
+                fit: BoxFit.contain),
+          ),
+          Column(
+            children: [
+              const PoppaStatusBar(style: PoppaStatusBarStyle.onLight),
+              _header(context),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _storyRail(context),
+                      _categoryGrid(context),
+                      _eventSection(context, true),
+                      _eventSection(context, false),
+                      _eventSection(context, false, midEarlyBird: true),
+                    ],
+                  ),
+                ),
+              ),
+              AppBottomNav(
+                  currentIndex: 0,
+                  onChanged: (i) => shellTabFromPushed(context, i)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+          PoppaSpacing.s12, PoppaSpacing.s8, PoppaSpacing.s16, PoppaSpacing.s8),
+      child: Row(
+        children: [
+          const PoppaLogo(variant: PoppaLogoVariant.appIcon, width: 46, height: 46),
+          const SizedBox(width: PoppaSpacing.s8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('สวัสดีคุณ Phoenix',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: PoppaTypography.headingH3
+                        .copyWith(color: PoppaColors.textPrimaryDefault)),
+                const SizedBox(height: PoppaSpacing.s4),
+                Text('Ready for your next event?',
+                    style: PoppaTypography.bodySmRegular
+                        .copyWith(color: PoppaColors.textSecondaryDefault)),
+              ],
+            ),
+          ),
+          const SizedBox(width: PoppaSpacing.s8),
+          GestureDetector(
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => const SearchDiscoverScreen())),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: PoppaColors.surfaceMainPrimary,
+                shape: BoxShape.circle,
+                border: Border.all(color: PoppaColors.borderMainSecondary, width: 1),
+              ),
+              child: const Icon(LucideIcons.search,
+                  size: 20, color: PoppaColors.iconPrimaryDefault),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _storyRail(BuildContext context) {
+    return SizedBox(
+      height: 200,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(
+            horizontal: PoppaSpacing.s12, vertical: PoppaSpacing.s8),
+        children: [
+          StoryCard.create(
+              background: const AssetImage('assets/illustrations/stories_create_bg.png'),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const CreatePostComposerScreen()))),
+          const SizedBox(width: PoppaSpacing.s6),
+          _story(context, 'stories_media1.jpg', 'Golf Verstapdd...', false),
+          const SizedBox(width: PoppaSpacing.s6),
+          _story(context, 'stories_media2.jpg', 'PloylyGGZZ007', true),
+          const SizedBox(width: PoppaSpacing.s6),
+          _story(context, 'stories_media1.jpg', 'Golf Verstapdd...', false),
+          const SizedBox(width: PoppaSpacing.s6),
+          _story(context, 'stories_media2.jpg', 'PloylyGGZZ007', true),
+          const SizedBox(width: PoppaSpacing.s6),
+          _story(context, 'stories_media2.jpg', 'PloylyGGZZ007', true),
+        ],
+      ),
+    );
+  }
+
+  Widget _story(BuildContext context, String file, String title, bool viewed) {
+    return StoryCard(
+      background: AssetImage('assets/illustrations/$file'),
+      avatar: const AssetImage('assets/illustrations/stories_avatar.jpg'),
+      title: title,
+      viewedByYou: !viewed,
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => const StoryViewerScreen())),
+    );
+  }
+
+  void _openCategory(BuildContext context, String title) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => HomeCategoryScreen(title: title)));
+
+  Widget _categoryGrid(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: PoppaSpacing.s12, vertical: PoppaSpacing.s8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: PoppaSpacing.s16),
+            child: Text('หมวดหมู่',
+                style: PoppaTypography.headingH5
+                    .copyWith(color: PoppaColors.textPrimaryDefault)),
+          ),
+          const SizedBox(height: PoppaSpacing.s8),
+          Row(
+            children: [
+              Expanded(
+                child: CategoryCard(
+                  image: const AssetImage('assets/illustrations/stories_cat_active.png'),
+                  title: 'Active Lifestyle',
+                  subtitle: 'กิจกรรมเคลื่อไหว',
+                  onTap: () => _openCategory(context, 'Active Lifestyle'),
+                ),
+              ),
+              const SizedBox(width: PoppaSpacing.s8),
+              Expanded(
+                child: CategoryCard(
+                  image: const AssetImage('assets/illustrations/stories_cat_wellness.png'),
+                  title: 'Wellness',
+                  subtitle: 'สุขภาวะที่ดีทั้งกายใจ',
+                  onTap: () => _openCategory(context, 'Wellness'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: PoppaSpacing.s8),
+          Row(
+            children: [
+              Expanded(
+                child: CategoryCard(
+                  image: const AssetImage('assets/illustrations/stories_cat_creative.png'),
+                  title: 'Creative',
+                  subtitle: 'ความคิดสร้างสรรค์\nและแรงบันดาลใจ',
+                  height: 100,
+                  onTap: () => _openCategory(context, 'Creative'),
+                ),
+              ),
+              const SizedBox(width: PoppaSpacing.s8),
+              Expanded(
+                child: CategoryCard(
+                  image: const AssetImage('assets/illustrations/stories_cat_social.png'),
+                  title: 'Social',
+                  subtitle: 'เชื่อมต่อกับสังคม',
+                  height: 100,
+                  onTap: () => _openCategory(context, 'Social'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openEvent(BuildContext context) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const JoinEventScreen()));
+
+  Widget _eventSection(BuildContext context, bool firstEarlyBird,
+      {bool midEarlyBird = false}) {
+    return ColoredBox(
+      color: PoppaColors.surfaceMainPrimary,
+      child: Padding(
+        padding: const EdgeInsets.only(
+            left: PoppaSpacing.s12, top: PoppaSpacing.s16, bottom: PoppaSpacing.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: PoppaSpacing.s12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text('มาราธอน',
+                      style: PoppaTypography.headingH5
+                          .copyWith(color: PoppaColors.textPrimaryDefault)),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => const HomeMoreEventScreen(title: 'มาราธอน'))),
+                    behavior: HitTestBehavior.opaque,
+                    child: Text('ดูเพิ่มเติม',
+                        style: PoppaTypography.bodyMdRegular
+                            .copyWith(color: PoppaColors.textSecondaryDefault)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: PoppaSpacing.s12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _poster(context, 'search_poster_1.png', firstEarlyBird),
+                  const SizedBox(width: PoppaSpacing.s12),
+                  _poster(context, 'search_poster_2.png', midEarlyBird),
+                  const SizedBox(width: PoppaSpacing.s12),
+                  _poster(context, 'search_poster_3.jpg', false),
+                  const SizedBox(width: PoppaSpacing.s12),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _poster(BuildContext context, String asset, bool earlyBird) {
+    return EventPosterCard(
+      poster: AssetImage('assets/illustrations/$asset'),
+      title: 'Active lifestyle event',
+      date: '21 ธ.ค. 25',
+      earlyBird: earlyBird,
+      onTap: () => _openEvent(context),
+    );
+  }
+}

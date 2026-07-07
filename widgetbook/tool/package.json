@@ -1,0 +1,10 @@
+{
+  "name": "poppa-pixel-tools",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pixel-diff tooling for verifying Flutter renders against Figma exports.",
+  "dependencies": {
+    "pixelmatch": "^5.3.0",
+    "pngjs": "^7.0.0"
+  }
+}

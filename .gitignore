@@ -1,0 +1,30 @@
+# === Secrets ===
+.env
+*.env
+
+# === Flutter / Dart build artifacts ===
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+**/generated_plugin_registrant.dart
+*.iml.bak
+
+# === IDE ===
+.idea/
+.vscode/
+*.iml
+
+# === Pixel-verify harness output (regenerable, large) ===
+**/.pixel/
+
+# === Proprietary font (Google Sans — do not redistribute) ===
+packages/poppa_ui/fonts/*.ttf
+
+# === POC deliverable (large base64) ===
+poppa-poc-summary.html
+build_web.log
+
+# === macOS ===
+.DS_Store
