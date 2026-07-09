@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:poppa_ui/poppa_ui.dart';
 
 import '../../app/app_state.dart';
+import '../../widgets/achievement_card.dart';
 import '../../widgets/app_bottom_nav.dart';
 import '../../widgets/event_poster_card.dart';
 import '../create_post/create_post_composer_screen.dart';
@@ -9,7 +10,11 @@ import '../join_event/join_event_screen.dart';
 import '../onboarding/register_result_screens.dart';
 import '../post/post_detail_screen.dart';
 import '../stories/story_settings_screen.dart';
+import 'badges_screen.dart';
+import 'daily_checkin_screen.dart';
+import 'daily_quest_screen.dart';
 import 'followers_screen.dart';
+import 'level_rewards_screen.dart';
 import 'profile_edit_screen.dart';
 
 /// Profile — main. Figma node 1:66935.
@@ -45,6 +50,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _openEvent() => Navigator.of(context)
       .push(MaterialPageRoute(builder: (_) => const JoinEventScreen()));
+
+  void _openCheckIn() => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const DailyCheckInScreen()));
+
+  void _openQuest() => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const DailyQuestScreen()));
+
+  void _openBadges() => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const BadgesScreen()));
+
+  void _openRewards() => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const LevelRewardsScreen()));
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +114,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: _wolfBanner(),
                         ),
                         const SizedBox(height: PoppaSpacing.s8),
+                        AchievementCard(
+                          onSeeAll: _openRewards,
+                          onRewards: _openRewards,
+                          onStreak: _openCheckIn,
+                          onTotalXp: _openRewards,
+                          onBadges: _openBadges,
+                          onWeeklyQuest: _openQuest,
+                          onCheckIn: _openCheckIn,
+                        ),
+                        const SizedBox(height: PoppaSpacing.s16),
                         PoppaTabBar(tabs: [
                           PoppaTab(
                               label: 'โพสต์',

@@ -21,6 +21,10 @@ import 'package:poppa/screens/chat/chat_thread_screen.dart';
 import 'package:poppa/screens/create_activity/create_activity_screen.dart';
 import 'package:poppa/screens/profile/profile_edit_screen.dart';
 import 'package:poppa/screens/profile/followers_screen.dart';
+import 'package:poppa/screens/profile/daily_checkin_screen.dart';
+import 'package:poppa/screens/profile/daily_quest_screen.dart';
+import 'package:poppa/screens/profile/badges_screen.dart';
+import 'package:poppa/screens/profile/level_rewards_screen.dart';
 import 'package:poppa/screens/common/legal_screen.dart';
 import 'package:poppa/app/app_state.dart';
 import 'package:poppa/screens/match/match_screen.dart';
@@ -141,6 +145,10 @@ final List<_Screen> _screens = [
   const _Screen('create_activity__form', CreateActivityScreen()),
   const _Screen('profile__edit', ProfileEditScreen()),
   const _Screen('profile__followers', FollowersScreen()),
+  const _Screen('profile__achievement_checkin', DailyCheckInScreen()),
+  const _Screen('profile__achievement_quest', DailyQuestScreen()),
+  const _Screen('profile__achievement_badges', BadgesScreen()),
+  const _Screen('profile__achievement_rewards', LevelRewardsScreen()),
   const _Screen('legal__terms', LegalScreen(title: 'ข้อกำหนดและเงื่อนไขการให้บริการ')),
   const _Screen('match__deck', MatchScreen()),
   const _Screen('match__profile', MatchProfileScreen(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' show RangeValues;
 import 'package:flutter/widgets.dart';
+import 'package:poppa_ui/poppa_ui.dart';
 
 /// Registration lifecycle state for an event the user signed up for.
 enum RegStatus { pending, cancelled, done }
@@ -135,6 +136,43 @@ class Conversation {
   String get lastTime => messages.isEmpty ? '' : messages.last.time;
 }
 
+/// Check-in state for one day of the current week (Achievement feature).
+enum CheckinStatus { checked, today, future }
+
+/// One item in the Daily Quest list (Achievement feature).
+class DailyQuest {
+  DailyQuest({required this.id, required this.title, required this.xp,
+      required this.icon, this.done = false});
+  final String id;
+  final String title;
+  final int xp;
+  final IconData icon;
+  bool done;
+}
+
+/// A single unlockable badge shown on the Badges screen (Achievement feature).
+class AchievementBadge {
+  const AchievementBadge(
+      {required this.id, required this.name, required this.icon, required this.unlocked});
+  final String id;
+  final String name;
+  final IconData icon;
+  final bool unlocked;
+}
+
+/// Claim state of a level-up reward (Achievement feature).
+enum LevelRewardStatus { claimed, current, locked }
+
+/// One reward tier shown on the Level Rewards screen (Achievement feature).
+class LevelReward {
+  const LevelReward(
+      {required this.level, required this.title, required this.xp, required this.status});
+  final int level;
+  final String title;
+  final int xp;
+  final LevelRewardStatus status;
+}
+
 /// Single in-memory source of truth for the running prototype. Screens read it
 /// via [PoppaScope.of] and mutate it through the methods below; listeners
 /// rebuild automatically. No persistence — resets on restart, which is fine for
@@ -154,6 +192,83 @@ class PoppaAppState extends ChangeNotifier {
     if (name != null && name.trim().isNotEmpty) userName = name.trim();
     if (bio != null) userBio = bio.trim();
     notifyListeners();
+  }
+
+  // --- Achievement / gamification ---
+  int level = 12;
+  int xp = 2450; // XP accumulated within the current level
+  int xpForNext = 3000; // XP needed to reach the next level
+  int dayStreak = 12;
+  int totalXp = 2450;
+  int badgeCount = 18; // headline stat (independent of the visible catalog below)
+  bool checkedInToday = false;
+
+  // Mon..Sun. Wed (index 2) is "today" per mockup.
+  final List<CheckinStatus> weekCheckins = [
+    CheckinStatus.checked, CheckinStatus.checked, CheckinStatus.today,
+    CheckinStatus.future, CheckinStatus.future, CheckinStatus.future, CheckinStatus.future,
+  ];
+
+  final List<DailyQuest> dailyQuests = [
+    DailyQuest(id: 'join', title: 'เข้าร่วมกิจกรรม 1 ครั้ง', xp: 50, icon: LucideIcons.clipboardCheck, done: true),
+    DailyQuest(id: 'share', title: 'แชร์รูปกิจกรรม 1 โพสต์', xp: 30, icon: LucideIcons.messageSquareText, done: true),
+    DailyQuest(id: 'comment', title: 'คอมเมนต์ในกิจกรรม 2 ครั้ง', xp: 20, icon: LucideIcons.messageCircle, done: true),
+    DailyQuest(id: 'invite', title: 'ชวนเพื่อนเข้าร่วมกิจกรรม', xp: 40, icon: LucideIcons.users, done: false),
+    DailyQuest(id: 'checkin', title: 'เช็คอินวันนี้', xp: 10, icon: LucideIcons.calendarCheck, done: false),
+  ];
+  int get questsDone => dailyQuests.where((q) => q.done).length;
+  int get questsTotal => dailyQuests.length;
+
+  final List<AchievementBadge> badges = [
+    AchievementBadge(id: 'early_bird', name: 'Early Bird', icon: LucideIcons.sunrise, unlocked: true),
+    AchievementBadge(id: 'explorer', name: 'Explorer', icon: LucideIcons.compass, unlocked: true),
+    AchievementBadge(id: 'socializer', name: 'Socializer', icon: LucideIcons.usersRound, unlocked: true),
+    AchievementBadge(id: 'consistent', name: 'Consistent', icon: LucideIcons.flame, unlocked: true),
+    AchievementBadge(id: 'event_lover', name: 'Event Lover', icon: LucideIcons.calendarHeart, unlocked: true),
+    AchievementBadge(id: 'weekend', name: 'Weekend', icon: LucideIcons.partyPopper, unlocked: true),
+    AchievementBadge(id: 'challenger', name: 'Challenger', icon: LucideIcons.target, unlocked: true),
+    AchievementBadge(id: 'legend', name: 'Legend', icon: LucideIcons.crown, unlocked: false),
+  ];
+  int get unlockedBadges => badges.where((b) => b.unlocked).length;
+
+  final List<LevelReward> levelRewards = [
+    LevelReward(level: 10, title: 'Badge: Explorer', xp: 100, status: LevelRewardStatus.claimed),
+    LevelReward(level: 11, title: 'Early Check-in Box', xp: 100, status: LevelRewardStatus.claimed),
+    LevelReward(level: 12, title: 'ชิ้นส่วนเหรียญพิเศษ', xp: 150, status: LevelRewardStatus.current),
+    LevelReward(level: 13, title: 'Badge: Event Lover', xp: 150, status: LevelRewardStatus.locked),
+    LevelReward(level: 14, title: 'Exclusive Sticker', xp: 200, status: LevelRewardStatus.locked),
+  ];
+
+  void _grantXp(int amount) {
+    totalXp += amount;
+    xp += amount;
+    while (xp >= xpForNext) {
+      xp -= xpForNext;
+      level += 1;
+      xpForNext = (xpForNext * 1.15).round();
+    }
+    notifyListeners();
+  }
+
+  void checkInToday() {
+    if (checkedInToday) return;
+    checkedInToday = true;
+    dayStreak += 1;
+    final t = weekCheckins.indexOf(CheckinStatus.today);
+    if (t != -1) {
+      weekCheckins[t] = CheckinStatus.checked;
+      if (t + 1 < weekCheckins.length) weekCheckins[t + 1] = CheckinStatus.today;
+    }
+    for (final q in dailyQuests) {
+      if (q.id == 'checkin' && !q.done) { q.done = true; break; }
+    }
+    _grantXp(10);
+  }
+
+  void completeQuest(String id) {
+    for (final q in dailyQuests) {
+      if (q.id == id && !q.done) { q.done = true; _grantXp(q.xp); return; }
+    }
   }
 
   /// Events published by the organizer (Create Activity). Surfaced at the top of
